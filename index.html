@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Günlük 10 Kelime</title>
+<style>
+:root{--bg:#f2f4f7;--paper:#fff;--ink:#14202b;--mute:#5d6b79;--line:#d9dee5;--acc:#1f4fd8;--accbg:#e7edff;--ok:#1e8e5a;--okbg:#e2f4ea;--bad:#c0392b;--badbg:#fbe9e6;--warn:#8a5a00;--warnbg:#fff3d6}
+@media (prefers-color-scheme:dark){:root{--bg:#0e141b;--paper:#161e27;--ink:#e8edf2;--mute:#93a1af;--line:#27323e;--acc:#7da0ff;--accbg:#1b2a52;--ok:#4cc38a;--okbg:#12301f;--bad:#ff8a7a;--badbg:#3a1b17;--warn:#f0c060;--warnbg:#3a2c0a}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:760px;margin:0 auto;padding:14px 14px 80px}
+h1{font-size:20px;margin:6px 0 2px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;position:sticky;top:0;background:var(--bg);z-index:5;padding-top:6px}
+nav button{flex:0 0 auto;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:9px 14px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+nav .badge{background:var(--bad);color:#fff;border-radius:9px;font-size:12px;padding:0 6px;margin-left:5px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.btn{border:0;background:var(--acc);color:#fff;padding:12px 18px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--accbg);color:var(--acc)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.big{width:100%;padding:16px;font-size:17px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.word{font:600 26px Georgia,"Times New Roman",serif;cursor:pointer;border-bottom:2px dotted var(--acc);display:inline-block}
+.pos{color:var(--mute);font-size:14px;margin-left:8px}
+.tr{font-size:18px;margin:6px 0}
+.chip{display:inline-block;background:var(--accbg);color:var(--acc);padding:2px 10px;border-radius:14px;margin:2px 4px 2px 0;font-size:14px;cursor:pointer}
+.lbl{color:var(--mute);font-size:13px;margin-top:10px}
+.sent{cursor:pointer;border-radius:4px}
+.sent:hover,.say:hover{background:var(--accbg)}
+.say{cursor:pointer}
+.sent.playing,.say.playing{background:var(--warnbg)}
+.ex{font:17px/1.55 Georgia,serif}
+.ext{color:var(--mute);font-size:15px}
+.note{font-size:15px;background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:8px}
+.alt{font-size:14px;margin-top:4px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;cursor:pointer;user-select:none}
+.chk input{width:22px;height:22px;accent-color:var(--ok)}
+.card.done{border-color:var(--ok);background:linear-gradient(0deg,var(--okbg),var(--okbg)) }
+b{color:var(--acc)}
+textarea,input[type=text],input[type=password]{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+textarea{min-height:140px}
+.msg{padding:10px 12px;border-radius:8px;margin:8px 0;font-size:15px}
+.msg.err{background:var(--badbg);color:var(--bad)}
+.msg.info{background:var(--warnbg);color:var(--warn)}
+.msg.ok{background:var(--okbg);color:var(--ok)}
+.score{font-size:40px;font-weight:700}
+.errbox{border-left:4px solid var(--bad);padding:6px 10px;margin:8px 0;background:var(--bg);border-radius:0 8px 8px 0}
+.errbox s{color:var(--bad)}
+.errbox .good{color:var(--ok);font-weight:600}
+.days{display:flex;flex-wrap:wrap;gap:6px}
+.days button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;cursor:pointer}
+.days button.on{border-color:var(--acc);background:var(--accbg)}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--ok)}
+.muted{color:var(--mute);font-size:14px}
+a:focus,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ---------- starter kelime listesi (Ayarlar'dan kendi listeni yükleyebilirsin) ---------- */
+const STARTER=`abandon absorb accomplish accurate acknowledge acquire adapt adequate adjust admire adopt advocate afford aggregate allocate alter ambiguous analyze anticipate apparent appeal approach appropriate arise assemble assess assign assume assure attach attain attitude attribute authority aware barrier behalf beneficial bias boundary brief capable capacity cease challenge circumstance cite clarify classify coincide collapse commence commit compel compensate competent compile complement comprehensive comprise conceive concentrate concept conclude conduct confirm conflict consequence considerable consist constant constitute construct consult consume contemplate contradict contribute convey convince cooperate coordinate cope crucial cultivate currently decline dedicate define deliberate demonstrate deny derive detect deteriorate determine devote dilemma diminish discard discipline discriminate dispose distinct distort distribute diverse dominate durable eliminate embrace emerge emphasize enable encounter endorse enforce enhance ensure entitle envision equip essential establish estimate evaluate eventually evident evolve exceed exclude exhibit expand explicit exploit expose extend extract facilitate factor feasible flexible fluctuate foster fundamental generate genuine grant guarantee halt hence highlight hypothesis identify ignore illustrate implement imply impose incentive incorporate indicate inevitable infer inherent initiate innovate insight inspect integrate intend interpret intervene invest isolate justify launch likewise maintain manipulate mature mediate mention merely migrate minimal modify monitor motive negotiate neglect nevertheless norm notion objective obtain obvious occupy occur odd offset ongoing outcome overcome overlook participate perceive persist perspective phenomenon plausible portion potential predict preliminary prevail primarily priority proceed prohibit prospect proximity pursue radical rational reinforce reluctant rely remain resolve resource restore restrain retain reveal rigid scarce scope secure sequence sustain tackle tend tolerate transform trigger undergo undermine unique utilize valid vary vital voluntary vulnerable withdraw`.split(/\s+/);
+
+/* ---------- state ---------- */
+const KEY='gunluk-kelime-v1';
+const INT=[2,5,10,21,45];
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.days)return s}catch(e){}
+ return{settings:{key:'',model:'gemini-2.5-flash',custom:''},days:{},learned:{},used:[],weeks:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Kayıt başarısız: tarayıcı depolaması dolu veya kapalı.')}}
+const ymd=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const today=()=>ymd(new Date());
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)};
+const weekStart=s=>{const d=new Date(s+'T12:00:00');const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return ymd(d)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const strip=s=>String(s).replace(/\[\[|\]\]/g,'');
+const fmt=s=>new Date(s+'T12:00:00').toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'short'});
+
+let tab='bugun',selDate=null,busy=false,msg=null,revealed={};
+
+/* ---------- ses ---------- */
+let voice=null;
+function pickVoice(){const v=speechSynthesis.getVoices().filter(x=>/^en[-_]/i.test(x.lang));voice=v.find(x=>/en[-_]US/i.test(x.lang)&&/google|natural|samantha|aria/i.test(x.name))||v.find(x=>/en[-_]US/i.test(x.lang))||v[0]||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(text,el){
+ if(!('speechSynthesis' in window)){alert('Bu tarayıcı sesli okumayı desteklemiyor.');return}
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(strip(text));u.lang='en-US';u.rate=.9;if(voice)u.voice=voice;
+ document.querySelectorAll('.playing').forEach(e=>e.classList.remove('playing'));
+ if(el){el.classList.add('playing');u.onend=u.onerror=()=>el.classList.remove('playing')}
+ speechSynthesis.speak(u)}
+
+/* ---------- Gemini ---------- */
+async function gem(prompt){
+ const{key,model}=S.settings;
+ if(!key)throw new Error('Önce Ayarlar sekmesinde Gemini API anahtarını gir.');
+ for(let i=0;i<2;i++){
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model||'gemini-2.5-flash')}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:.7}})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+  const t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+  try{return JSON.parse(t.replace(/```json|```/g,'').trim())}catch(e){if(i)throw new Error('Yanıt okunamadı, tekrar dene.')}
+ }}
+
+function pool(){
+ const c=S.settings.custom.split(/[\n,;]+/).map(w=>w.trim().toLowerCase()).filter(Boolean);
+ return[...new Set(c.length?c:STARTER)]}
+function pick10(){
+ const p=pool();let free=p.filter(w=>!S.used.includes(w));
+ if(free.length<10){S.used=[];free=p}
+ for(let i=free.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[free[i],free[j]]=[free[j],free[i]]}
+ return free.slice(0,10)}
+
+async function newDay(){
+ busy=true;msg=null;render();
+ try{
+  const words=pick10();
+  const out=await gem(`Sen Türkçe konuşan bir İngilizce öğretmenisin. Aşağıdaki 10 İngilizce kelime için JSON üret.
+Kelimeler: ${words.join(', ')}
+Şema (sadece JSON dön):
+{"words":[{"word":"","pos":"kelime türü (noun/verb/adj/adv)","tr":"Türkçe anlam(lar), kısa","synonyms":["3 İngilizce eş anlamlı"],"example":"günlük hayattan doğal İngilizce örnek cümle","exampleTr":"o cümlenin Türkçe çevirisi","usage":"Türkçe: bu kelime genelde hangi durumlarda, hangi bağlamda (resmi/günlük/akademik) tercih edilir ve hangi kalıp/gramer yapısıyla kullanılır","alternatives":[{"word":"yerine kullanılabilecek kelime","note":"Türkçe, farkı kısaca"}]}],
+"paragraph":"10 kelimenin hepsini kullanan, tutarlı, 90-140 kelimelik İngilizce paragraf. Kullanılan her hedef kelimeyi [[ ]] içine al, örnek: [[adopt]]. Kelimenin çekimli halini de [[ ]] içine alabilirsin.",
+"paragraphTr":"paragrafın Türkçe çevirisi, [[ ]] işaretleri olmadan"}
+Kurallar: kelimeleri verilen sırayla ve eksiksiz işle, her kelimenin alternatives listesinde 2-3 öğe olsun, İngilizce seviye B1-B2 olsun, Türkçe açıklamalar doğru ve doğal olsun.`);
+  if(!out.words||out.words.length<1)throw new Error('Boş yanıt geldi, tekrar dene.');
+  S.days[today()]={words:out.words,paragraph:out.paragraph||'',paragraphTr:out.paragraphTr||'',learned:{}};
+  S.used.push(...words);save();
+ }catch(e){msg={t:'err',x:e.message}}
+ busy=false;render()}
+
+/* ---------- görünümler ---------- */
+function dueList(){const t=today();return Object.entries(S.learned).filter(([w,o])=>o.due<=t).map(([w,o])=>({w,...o}))}
+function findWord(w){for(const d of Object.keys(S.days).sort().reverse()){const x=S.days[d].words.find(k=>k.word===w);if(x)return x}return null}
+
+function sents(text){return String(text).split(/(?<=[.!?])\s+/).map(s=>`<span class="sent" data-say="${esc(strip(s))}">${esc(s).replace(/\[\[(.+?)\]\]/g,'<b>$1</b>')}</span>`).join(' ')}
+
+function wordCard(date,w){
+ const d=S.days[date],on=!!d.learned[w.word];
+ return`<div class="card ${on?'done':''}">
+ <div><span class="word" data-say="${esc(w.word)}" title="Dinle">${esc(w.word)}</span><span class="pos">${esc(w.pos)}</span></div>
+ <div class="tr">${esc(w.tr)}</div>
+ <div>${(w.synonyms||[]).map(s=>`<span class="chip" data-say="${esc(s)}">${esc(s)}</span>`).join('')}</div>
+ <div class="lbl">Örnek cümle</div>
+ <div class="ex">${sents(w.example)}</div>
+ <div class="ext">${esc(w.exampleTr)}</div>
+ <div class="note"><b>Ne zaman?</b> ${esc(w.usage)}</div>
+ <div class="lbl">Yerine gelebilecekler</div>
+ ${(w.alternatives||[]).map(a=>`<div class="alt"><span class="chip" data-say="${esc(a.word)}">${esc(a.word)}</span>${esc(a.note)}</div>`).join('')}
+ <label class="chk"><input type="checkbox" data-act="learn" data-date="${date}" data-w="${esc(w.word)}" ${on?'checked':''}> Ezberledim</label>
+ </div>`}
+
+function dayView(date){
+ const d=S.days[date];if(!d)return'';
+ const n=Object.keys(d.learned).length,t=d.words.length;
+ return`<div class="card"><div class="row" style="justify-content:space-between"><b style="color:inherit">${fmt(date)}</b><span class="muted">${n}/${t} ezberlendi</span></div><div class="prog"><i style="width:${t?n/t*100:0}%"></i></div></div>
+ ${d.words.map(w=>wordCard(date,w)).join('')}
+ <div class="card"><div class="row" style="justify-content:space-between"><b style="color:inherit">Günün paragrafı</b><button class="btn sec" data-act="readall" data-date="${date}">Tümünü oku</button></div>
+ <p class="ex" id="para-${date}">${sents(d.paragraph)}</p>
+ <details><summary class="muted">Türkçe çevirisi</summary><p>${esc(d.paragraphTr)}</p></details></div>`}
+
+function vBugun(){
+ const t=today(),d=S.days[t],due=dueList().length;
+ let h='';
+ if(due)h+=`<div class="msg info">${due} kelime tekrar bekliyor. <a href="#" data-tab="tekrar">Tekrara git</a></div>`;
+ if(!d)h+=`<button class="btn big" data-act="new" ${busy?'disabled':''}>${busy?'Hazırlanıyor... (10-20 sn)':'Bugünün 10 kelimesini ver'}</button>`;
+ else h+=dayView(t);
+ return h}
+
+function vTekrar(){
+ const due=dueList();
+ if(!due.length){const nx=Object.values(S.learned).map(o=>o.due).sort()[0];return`<div class="card">Bugün tekrar edilecek kelime yok.${nx?` Sıradaki tekrar: ${fmt(nx)}.`:' Ezberlediğin kelimeleri işaretledikçe burada çıkar.'}</div>`}
+ return`<div class="msg info">Önce anlamı hatırlamaya çalış, sonra "Göster"e bas.</div>`+due.map(o=>{
+  const w=findWord(o.w)||{word:o.w,tr:'',example:'',exampleTr:''},r=revealed[o.w];
+  return`<div class="card"><span class="word" data-say="${esc(o.w)}">${esc(o.w)}</span> <span class="muted">${o.stage+1}. tekrar</span>
+  ${r?`<div class="tr">${esc(w.tr)}</div><div class="ex">${sents(w.example)}</div><div class="ext">${esc(w.exampleTr)}</div>
+  <div class="row" style="margin-top:10px"><button class="btn" data-act="rem" data-w="${esc(o.w)}">Hatırladım</button><button class="btn ghost" data-act="forgot" data-w="${esc(o.w)}">Unuttum</button></div>`
+  :`<div style="margin-top:10px"><button class="btn sec" data-act="reveal" data-w="${esc(o.w)}">Göster</button></div>`}</div>`}).join('')}
+
+function vGecmis(){
+ const ds=Object.keys(S.days).sort().reverse();
+ if(!ds.length)return'<div class="card">Henüz kayıtlı gün yok.</div>';
+ if(!selDate||!S.days[selDate])selDate=ds[0];
+ return`<div class="days" style="margin-bottom:12px">${ds.map(d=>{const n=Object.keys(S.days[d].learned).length;return`<button class="${d===selDate?'on':''}" data-act="sel" data-date="${d}">${fmt(d)} · ${n}/${S.days[d].words.length}</button>`}).join('')}</div>`+dayView(selDate)}
+
+function vHafta(){
+ const t=today(),ws=weekStart(t),we=addDays(ws,6),isSun=new Date().getDay()===0;
+ const words=[];for(let i=0;i<7;i++){const d=S.days[addDays(ws,i)];if(d)d.words.forEach(w=>words.push(w.word))}
+ const wk=S.weeks[ws];
+ let h=`<div class="card"><b style="color:inherit">Haftalık test</b><div class="muted">${fmt(ws)} – ${fmt(we)} · bu haftanın ${words.length} kelimesi</div></div>`;
+ if(!words.length)return h+'<div class="card">Bu hafta henüz kelime yok.</div>';
+ if(!wk&&!isSun&&!revealed.forceWeek)return h+`<div class="card">Test Pazar günü açılır. Bugün Pazar değil.<div style="margin-top:10px"><button class="btn ghost" data-act="forceweek">Yine de şimdi aç</button></div></div>`;
+ if(!wk)return h+`<button class="btn big" data-act="mkweek" ${busy?'disabled':''}>${busy?'Hazırlanıyor...':'Haftalık paragrafı oluştur'}</button>`;
+ h+=`<div class="card"><div class="row" style="justify-content:space-between"><b style="color:inherit">Bu paragrafı Türkçeye çevir</b><button class="btn sec" data-act="readweek">Tümünü oku</button></div><p class="ex" id="weekpara">${sents(wk.paragraph)}</p></div>`;
+ if(!wk.result){h+=`<div class="card"><textarea id="wtr" placeholder="Türkçe çevirini buraya yaz...">${esc(wk.userTr||'')}</textarea><div style="margin-top:10px"><button class="btn" data-act="check" ${busy?'disabled':''}>${busy?'Kontrol ediliyor...':'Kontrol et'}</button></div></div>`}
+ else{const r=wk.result;
+  h+=`<div class="card"><div class="score" style="color:${r.score>=70?'var(--ok)':'var(--bad)'}">${esc(r.score)}/100</div><div>${esc(r.overall)}</div></div>
+  <div class="card"><div class="lbl">Senin çevirin</div><p>${esc(wk.userTr)}</p><div class="lbl">Doğru çeviri</div><p>${esc(r.modelTranslation)}</p></div>
+  <div class="card"><b style="color:inherit">Hatalar (${(r.errors||[]).length})</b>${(r.errors||[]).map(e=>`<div class="errbox"><div><s>${esc(e.yours)}</s> → <span class="good">${esc(e.better)}</span></div><div class="muted">${esc(e.part)}</div><div>${esc(e.why)}</div></div>`).join('')||'<div class="msg ok">Hata bulunamadı.</div>'}</div>
+  <button class="btn ghost" data-act="redo">Çeviriyi yeniden yaz</button>`}
+ return h}
+
+function vAyar(){
+ const s=S.settings;
+ return`<div class="card"><b style="color:inherit">Gemini API anahtarı</b>
+ <p class="muted">Kelime içeriğini ve haftalık kontrolü Gemini üretir. Anahtar yalnızca bu tarayıcıda saklanır, dosyaya yazılmaz.</p>
+ <input type="password" id="skey" value="${esc(s.key)}" placeholder="AIza..." autocomplete="off">
+ <div class="lbl">Model</div><input type="text" id="smodel" value="${esc(s.model)}">
+ <div style="margin-top:10px"><button class="btn" data-act="saveset">Kaydet</button></div></div>
+ <div class="card"><b style="color:inherit">Kelime listesi</b>
+ <p class="muted">Boş bırakırsan yerleşik ${STARTER.length} kelimelik liste kullanılır. Kendi listeni (Oxford 3000 gibi) yapıştırırsan sadece o kullanılır. Her satıra ya da virgülle bir kelime.</p>
+ <textarea id="scustom" placeholder="adapt&#10;allocate&#10;..." >${esc(s.custom)}</textarea>
+ <div class="row" style="margin-top:10px"><button class="btn" data-act="saveset">Kaydet</button><label class="btn ghost" style="cursor:pointer">.txt yükle<input type="file" id="sfile" accept=".txt,.csv" hidden></label></div>
+ <p class="muted">Aktif liste: ${pool().length} kelime · kullanılan: ${S.used.length}</p></div>
+ <div class="card"><b style="color:inherit">Yedek</b><p class="muted">Veriler tarayıcıya kaydolur. Cihaz veya tarayıcı değiştirirsen önce dışa aktar.</p>
+ <div class="row"><button class="btn sec" data-act="export">Dışa aktar</button><label class="btn ghost" style="cursor:pointer">İçe aktar<input type="file" id="ifile" accept=".json" hidden></label></div></div>`}
+
+function render(){
+ const due=dueList().length;
+ const tabs=[['bugun','Bugün'],['tekrar','Tekrar'],['gecmis','Geçmiş'],['hafta','Hafta'],['ayar','Ayarlar']];
+ const v={bugun:vBugun,tekrar:vTekrar,gecmis:vGecmis,hafta:vHafta,ayar:vAyar}[tab]();
+ const keep=document.getElementById('wtr')?.value;
+ document.getElementById('app').innerHTML=`<h1>Günlük 10 Kelime</h1><div class="sub">${fmt(today())}</div>
+ <nav>${tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" data-tab="${k}">${l}${k==='tekrar'&&due?`<span class="badge">${due}</span>`:''}</button>`).join('')}</nav>
+ ${msg?`<div class="msg ${msg.t}">${esc(msg.x)}</div>`:''}${v}`;
+ if(keep!=null&&document.getElementById('wtr'))document.getElementById('wtr').value=keep}
+
+/* ---------- olaylar ---------- */
+document.addEventListener('click',async e=>{
+ const tb=e.target.closest('[data-tab]');
+ if(tb){e.preventDefault();tab=tb.dataset.tab;msg=null;render();return}
+ const sy=e.target.closest('[data-say]');
+ if(sy&&!e.target.closest('input')){say(sy.dataset.say,sy);return}
+ const a=e.target.closest('[data-act]');if(!a||a.type==='checkbox')return;
+ const act=a.dataset.act,w=a.dataset.w,date=a.dataset.date;
+ if(act==='new')return newDay();
+ if(act==='sel'){selDate=date;render()}
+ if(act==='readall'){const el=document.getElementById('para-'+date);say(S.days[date].paragraph,el)}
+ if(act==='reveal'){revealed[w]=1;render()}
+ if(act==='rem'){const o=S.learned[w];o.stage=Math.min(o.stage+1,INT.length);o.due=addDays(today(),INT[Math.min(o.stage,INT.length-1)]);delete revealed[w];save();render()}
+ if(act==='forgot'){const o=S.learned[w];o.stage=0;o.due=addDays(today(),1);delete revealed[w];save();render()}
+ if(act==='forceweek'){revealed.forceWeek=1;render()}
+ if(act==='mkweek')return mkWeek();
+ if(act==='readweek')say(S.weeks[weekStart(today())].paragraph,document.getElementById('weekpara'));
+ if(act==='check')return checkWeek();
+ if(act==='redo'){const wk=S.weeks[weekStart(today())];wk.result=null;save();render()}
+ if(act==='saveset'){S.settings.key=document.getElementById('skey').value.trim();S.settings.model=document.getElementById('smodel').value.trim()||'gemini-2.5-flash';S.settings.custom=document.getElementById('scustom').value;save();msg={t:'ok',x:'Ayarlar kaydedildi.'};render()}
+ if(act==='export'){const b=new Blob([JSON.stringify(S)],{type:'application/json'});const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='kelime-yedek-'+today()+'.json';l.click()}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset&&t.dataset.act==='learn'){
+  const d=S.days[t.dataset.date],w=t.dataset.w;
+  if(t.checked){d.learned[w]=true;if(!S.learned[w])S.learned[w]={at:today(),stage:0,due:addDays(today(),INT[0])}}
+  else{delete d.learned[w];delete S.learned[w]}
+  save();render()}
+ if(t.id==='sfile'&&t.files[0]){t.files[0].text().then(x=>{S.settings.custom=x;save();msg={t:'ok',x:'Liste yüklendi.'};render()})}
+ if(t.id==='ifile'&&t.files[0]){t.files[0].text().then(x=>{try{const j=JSON.parse(x);if(!j.days)throw 0;S=j;save();msg={t:'ok',x:'Yedek geri yüklendi.'}}catch(_){msg={t:'err',x:'Geçersiz yedek dosyası.'}}render()})}
+});
+
+async function mkWeek(){
+ const ws=weekStart(today());const words=[];for(let i=0;i<7;i++){const d=S.days[addDays(ws,i)];if(d)d.words.forEach(w=>words.push(w.word))}
+ busy=true;msg=null;render();
+ try{
+  const o=await gem(`Aşağıdaki İngilizce kelimelerin HEPSİNİ kullanan tutarlı, doğal, B1-B2 seviyesinde bir İngilizce metin yaz. Metin en fazla 3 kısa paragraf olsun, her cümle net olsun. Her hedef kelimeyi [[ ]] içine al.
+Kelimeler: ${words.join(', ')}
+Sadece JSON dön: {"paragraph":"..."}`);
+  S.weeks[ws]={paragraph:o.paragraph,userTr:'',result:null};save();
+ }catch(e){msg={t:'err',x:e.message}}
+ busy=false;render()}
+
+async function checkWeek(){
+ const ws=weekStart(today()),wk=S.weeks[ws],tr=document.getElementById('wtr').value.trim();
+ if(tr.length<20){msg={t:'err',x:'Çeviri çok kısa. Paragrafın tamamını çevir.'};render();return}
+ wk.userTr=tr;busy=true;msg=null;render();
+ try{
+  const o=await gem(`Sen titiz bir İngilizce-Türkçe çeviri öğretmenisin. Aşağıdaki İngilizce metnin öğrenci tarafından yazılmış Türkçe çevirisini değerlendir.
+İngilizce metin: ${strip(wk.paragraph)}
+Öğrencinin çevirisi: ${tr}
+Sadece JSON dön:
+{"score":0-100 arası tam sayı,"overall":"2-3 cümle Türkçe genel değerlendirme","modelTranslation":"doğru ve doğal Türkçe çeviri","errors":[{"part":"hatalı İngilizce kısım","yours":"öğrencinin yazdığı","better":"doğrusu","why":"Türkçe kısa açıklama (kelime anlamı, gramer, atlanan kısım vb.)"}]}
+Kurallar: Anlamı koruyan farklı ifadeleri hata sayma. Atlanan cümleleri hata olarak göster. Hiç hata yoksa errors boş olsun.`);
+  wk.result=o;save();
+ }catch(e){msg={t:'err',x:e.message}}
+ busy=false;render()}
+
+render();
+</script>
+</body>
+</html>
